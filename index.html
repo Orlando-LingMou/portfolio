@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Private Portfolio · 访问验证</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #070D19;
+      --surface: rgba(14, 24, 41, 0.68);
+      --ink: #F3F6FA;
+      --ink-2: #A6B4C8;
+      --ink-3: #687890;
+      --tech: #62B0FF;
+      --tech-line: rgba(98, 176, 255, 0.42);
+      --brass: #D6B87A;
+      --brass-line: rgba(214, 184, 122, 0.42);
+      --line: rgba(166, 186, 214, 0.14);
+      --err: #F07B7B;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100svh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px circle at 78% 22%, rgba(98, 176, 255, 0.10), transparent 64%),
+        radial-gradient(520px circle at 22% 82%, rgba(214, 184, 122, 0.08), transparent 60%),
+        linear-gradient(180deg, #070E1B 0%, #070D19 50%, #091120 100%);
+      color: var(--ink);
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      overflow: hidden;
+    }
+
+    .bg-orbit {
+      position: fixed;
+      width: min(680px, 120vw);
+      height: min(680px, 120vw);
+      pointer-events: none;
+      opacity: 0.42;
+      animation: orbitSpin 80s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .gate-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 32px 32px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      box-shadow: 0 32px 80px -28px rgba(0, 0, 0, 0.85);
+      animation: cardEnter 0.8s var(--ease) both;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .gate-card::before,
+    .gate-card::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .gate-card::before {
+      top: -1px;
+      left: -1px;
+      border-top: 1.5px solid var(--tech);
+      border-left: 1.5px solid var(--tech);
+    }
+
+    .gate-card::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 1.5px solid var(--brass);
+      border-right: 1.5px solid var(--brass);
+    }
+
+    .gate-card.is-shake {
+      animation: shake 0.42s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      color: var(--tech);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .kicker-dot {
+      width: 6px;
+      height: 6px;
+      border: 1px solid var(--tech);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-family: 'Noto Serif SC', Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--brass);
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .desc {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--ink-2);
+      margin-bottom: 24px;
+    }
+
+    .field-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .pwd-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 46px 0 16px;
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      font-size: 16px;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid rgba(166, 186, 214, 0.22);
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .pwd-input::placeholder {
+      letter-spacing: 0.06em;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13.5px;
+      color: var(--ink-3);
+    }
+
+    .pwd-input:focus {
+      border-color: var(--tech);
+      box-shadow: 0 0 0 3px rgba(98, 176, 255, 0.12);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: var(--ink-3);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      transition: color 0.2s ease;
+    }
+
+    .eye-btn:hover { color: var(--ink); }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-label input {
+      accent-color: var(--tech);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      background: rgba(98, 176, 255, 0.14);
+      border: 1px solid var(--tech-line);
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s var(--ease);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--tech);
+      border-color: var(--tech);
+      color: #060C17;
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .status {
+      min-height: 20px;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
+      font-size: 12px;
+      color: var(--err);
+      text-align: center;
+    }
+
+    .status.is-info {
+      color: var(--tech);
+    }
+
+    .foot-note {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 480px) {
+      .gate-card { padding: 28px 22px 24px; }
+      .title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="bg-orbit" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+    <circle cx="300" cy="300" r="270" stroke="rgba(98,176,255,0.22)" stroke-width="1"/>
+    <circle cx="300" cy="300" r="210" stroke="rgba(214,184,122,0.20)" stroke-width="1" stroke-dasharray="4 10"/>
+    <circle cx="300" cy="300" r="145" stroke="rgba(98,176,255,0.16)" stroke-width="1"/>
+    <circle cx="300" cy="30" r="3" fill="#62B0FF"/>
+    <circle cx="510" cy="300" r="3" fill="#D6B87A"/>
+  </svg>
+
+  <main id="gate-card" class="gate-card" aria-label="密码访问验证">
+    <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>PRIVATE PORTFOLIO · ACCESS GATE</p>
+    <h1 class="title">作品集访问验证</h1>
+    <p class="subtitle">Encrypted Personal Showcase</p>
+    <p class="desc">本站点已启用端到端加密保护，请输入访问密码以在本地浏览器解密并浏览完整内容。</p>
+
+    <form id="unlock-form" autocomplete="off">
+      <div class="field-wrap">
+        <input
+          id="pwd-input"
+          class="pwd-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="请输入访问密码"
+          required
+          autofocus
+          aria-label="访问密码"
+        />
+        <button id="eye-btn" type="button" class="eye-btn" aria-label="显示或隐藏密码">显示</button>
+      </div>
+
+      <div class="remember-row">
+        <label class="remember-label">
+          <input id="remember-chk" type="checkbox" />
+          <span>在此设备记住密码</span>
+        </label>
+        <span>AES-256-GCM</span>
+      </div>
+
+      <button id="submit-btn" type="submit" class="submit-btn">
+        <span id="submit-txt">解锁进入</span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <p id="status-msg" class="status" role="alert" aria-live="polite"></p>
+    </form>
+
+    <div class="foot-note">
+      <span>CLIENT-SIDE DECRYPTION</span>
+      <span>HTTPS SECURED</span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ITERATIONS = 250000;
+      const STORE_KEY = 'pf_vault_pass_v1';
+      const card = document.getElementById('gate-card');
+      const form = document.getElementById('unlock-form');
+      const input = document.getElementById('pwd-input');
+      const eyeBtn = document.getElementById('eye-btn');
+      const rememberChk = document.getElementById('remember-chk');
+      const submitBtn = document.getElementById('submit-btn');
+      const submitTxt = document.getElementById('submit-txt');
+      const statusMsg = document.getElementById('status-msg');
+
+      let vaultBytesPromise = null;
+
+      function loadVaultBytes() {
+        if (!vaultBytesPromise) {
+          vaultBytesPromise = fetch('./vault.bin', { cache: 'no-cache' }).then(res => {
+            if (!res.ok) throw new Error('VAULT_FETCH_FAILED');
+            return res.arrayBuffer();
+          });
+        }
+        return vaultBytesPromise;
+      }
+
+      // Preload encrypted payload silently while user types password
+      loadVaultBytes().catch(() => {});
+
+      eyeBtn.addEventListener('click', () => {
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        eyeBtn.textContent = showing ? '显示' : '隐藏';
+        input.focus();
+      });
+
+      function setStatus(text, isInfo) {
+        statusMsg.textContent = text || '';
+        statusMsg.classList.toggle('is-info', !!isInfo);
+      }
+
+      async function decryptAndMount(password, persistChoice) {
+        if (!window.crypto || !window.crypto.subtle) {
+          setStatus('请通过 HTTPS 链接访问以启用浏览器安全解密。', false);
+          return false;
+        }
+
+        submitBtn.disabled = true;
+        submitTxt.textContent = '正在解密…';
+        setStatus('正在本地校验密钥并加载作品集…', true);
+
+        try {
+          const buf = await loadVaultBytes();
+          const data = new Uint8Array(buf);
+          const salt = data.slice(0, 16);
+          const iv = data.slice(16, 28);
+          const ciphertext = data.slice(28);
+
+          const enc = new TextEncoder();
+          const keyMaterial = await crypto.subtle.importKey(
+            'raw',
+            enc.encode(password),
+            'PBKDF2',
+            false,
+            ['deriveKey']
+          );
+
+          const aesKey = await crypto.subtle.deriveKey(
+            { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
+            keyMaterial,
+            { name: 'AES-GCM', length: 256 },
+            false,
+            ['decrypt']
+          );
+
+          const plainBuf = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: iv },
+            aesKey,
+            ciphertext
+          );
+
+          const html = new TextDecoder().decode(plainBuf);
+
+          try {
+            sessionStorage.setItem(STORE_KEY, password);
+            if (persistChoice) {
+              localStorage.setItem(STORE_KEY, password);
+            } else {
+              localStorage.removeItem(STORE_KEY);
+            }
+          } catch (_) {}
+
+          document.open();
+          document.write(html);
+          document.close();
+          return true;
+        } catch (err) {
+          submitBtn.disabled = false;
+          submitTxt.textContent = '解锁进入';
+          if (err && err.message === 'VAULT_FETCH_FAILED') {
+            setStatus('加密资源加载失败，请刷新页面重试。', false);
+          } else {
+            setStatus('密码错误，请重新输入。', false);
+            card.classList.remove('is-shake');
+            void card.offsetWidth;
+            card.classList.add('is-shake');
+            input.select();
+          }
+          return false;
+        }
+      }
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const pwd = input.value.trim();
+        if (!pwd) return;
+        decryptAndMount(pwd, rememberChk.checked);
+      });
+
+      // Auto-unlock smoothly if already authenticated in this session or remembered device
+      try {
+        const saved = sessionStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY);
+        if (saved) {
+          const fromLocal = !!localStorage.getItem(STORE_KEY);
+          decryptAndMount(saved, fromLocal).then(ok => {
+            if (!ok) {
+              sessionStorage.removeItem(STORE_KEY);
+              localStorage.removeItem(STORE_KEY);
+            }
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
